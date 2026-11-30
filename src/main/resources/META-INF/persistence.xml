@@ -23,13 +23,12 @@
         <class>com.talabat.entity.Stock</class>
 
         <properties>
-            <!-- PostgreSQL Connection Settings (update password & DB name to match your pgAdmin setup) -->
+            
             <property name="jakarta.persistence.jdbc.url" value="jdbc:postgresql://localhost:5432/talabat"/>
             <property name="jakarta.persistence.jdbc.user" value="postgres"/>
             <property name="jakarta.persistence.jdbc.password" value="YOUR_POSTGRES_PASSWORD"/>
             <property name="jakarta.persistence.jdbc.driver" value="org.postgresql.Driver"/>
 
-            <!-- Hibernate Settings (Lab 8: use update instead of create so data is preserved) -->
             <property name="hibernate.hbm2ddl.auto" value="update"/>
             <property name="hibernate.show_sql" value="true"/>
             <property name="hibernate.format_sql" value="true"/>
