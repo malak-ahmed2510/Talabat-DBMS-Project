@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence version="3.1"
+             xmlns="https://jakarta.ee/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_1.xsd">
+    <persistence-unit name="TalabatPU" transaction-type="RESOURCE_LOCAL">
+        <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+
+        <class>com.talabat.entity.User</class>
+        <class>com.talabat.entity.UserAddress</class>
+        <class>com.talabat.entity.Rider</class>
+        <class>com.talabat.entity.RiderAddress</class>
+        <class>com.talabat.entity.Bike</class>
+        <class>com.talabat.entity.Motorcycle</class>
+        <class>com.talabat.entity.Store</class>
+        <class>com.talabat.entity.Branch</class>
+        <class>com.talabat.entity.Item</class>
+        <class>com.talabat.entity.Sells</class>
+        <class>com.talabat.entity.PreparedItem</class>
+        <class>com.talabat.entity.Product</class>
+        <class>com.talabat.entity.Order</class>
+        <class>com.talabat.entity.Contains</class>
+        <class>com.talabat.entity.Stock</class>
+
+        <properties>
+            <!-- PostgreSQL Connection Settings (update password & DB name to match your pgAdmin setup) -->
+            <property name="jakarta.persistence.jdbc.url" value="jdbc:postgresql://localhost:5432/talabat"/>
+            <property name="jakarta.persistence.jdbc.user" value="postgres"/>
+            <property name="jakarta.persistence.jdbc.password" value="YOUR_POSTGRES_PASSWORD"/>
+            <property name="jakarta.persistence.jdbc.driver" value="org.postgresql.Driver"/>
+
+            <!-- Hibernate Settings (Lab 8: use update instead of create so data is preserved) -->
+            <property name="hibernate.hbm2ddl.auto" value="update"/>
+            <property name="hibernate.show_sql" value="true"/>
+            <property name="hibernate.format_sql" value="true"/>
+        </properties>
+    </persistence-unit>
+</persistence>
