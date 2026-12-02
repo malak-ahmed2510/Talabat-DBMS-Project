@@ -33,7 +33,7 @@ public class Branch {
     @Column(name = "End_Hour", nullable = false, length = 50)
     private String End_Hour;
     
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "Store_Id")
     private Store store;
 
@@ -89,4 +89,8 @@ public class Branch {
     public String getBuilding_Number() {
         return Building_Number;
     }
+    
+    public Store getStore() { return store; }
+    public void setStore(Store store) { this.store = store; }
+
 }
