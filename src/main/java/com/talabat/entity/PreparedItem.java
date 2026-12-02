@@ -1,8 +1,16 @@
+
 package com.talabat.entity;
 
-public class PreparedItem extends Item{
-    
-    public PreparedItem(int item_Id,String name,String description){
-        super(item_Id,name,description);
-    } 
+import jakarta.persistence.*;
+
+@Entity
+@DiscriminatorValue("PREPARED_ITEM")
+public class PreparedItem extends Item {
+
+    public PreparedItem() {
+    }
+
+    public PreparedItem(String name, String description) {
+        super(name, description);
+    }
 }
