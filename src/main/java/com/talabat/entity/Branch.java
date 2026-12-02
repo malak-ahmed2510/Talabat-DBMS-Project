@@ -33,6 +33,7 @@ public class Branch {
     @Column(name = "End_Hour", nullable = false, length = 50)
     private String End_Hour;
     
+    @ManyToOne(fetch = FetchType.LAZY)
 
     public void setStart_Hour(String Start_Hour) {
         this.Start_Hour = Start_Hour;
@@ -115,4 +116,8 @@ public class Branch {
     public String getBuilding_Number() {
         return Building_Number;
     }
+    
+    public Store getStore() { return store; }
+    public void setStore(Store store) { this.store = store; }
+
 }

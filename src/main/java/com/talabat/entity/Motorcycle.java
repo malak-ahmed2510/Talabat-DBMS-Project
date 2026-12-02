@@ -14,6 +14,10 @@ public class Motorcycle {
     private String Driving_License;
     @Column(name = "Motorcycle_Plate", nullable = false, length = 50)
     private String Motorcycle_Plate;
+    @OneToOne
+    @JoinColumn(name = "Rider_Id", referencedColumnName = "Rider_Id", unique = true, nullable = false)
+    private Rider rider;
+
     @OneToMany
     @JoinColumn(name = "Rider_Id", referencedColumnName = "Rider_Id", unique = true, nullable = false)
     private Rider rider;

@@ -21,6 +21,9 @@ public class Store {
     
     @OneToMany(mappedBy = "store", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Branch> branches = new ArrayList<>();
+    
+    @OneToMany(mappedBy = "store")
+    private List<Sells> sells = new ArrayList<>();
 
     public Long getStore_Id() {
         return Store_Id;
@@ -58,4 +61,17 @@ public class Store {
     public void setStore_Min_order_Price(BigDecimal Store_Min_order_Price) {
         this.Store_Min_order_Price = Store_Min_order_Price;
     }
+    
+    public List<Branch> getBranches() { return branches; }
+    public List<Sells> getSells() { return sells; }
+
+    public void addBranch(Branch branch) {
+    branches.add(branch);
+    branch.setStore(this);
+}
+
+    public void addSell(Sells sell) {
+    sells.add(sell);
+    sell.setStore(this);
+    }   
 }
