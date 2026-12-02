@@ -25,6 +25,7 @@ public class Store {
     public Long getStore_Id() {
         return Store_Id;
     }
+    
 
     public String getStore_Name() {
         return Store_Name;
