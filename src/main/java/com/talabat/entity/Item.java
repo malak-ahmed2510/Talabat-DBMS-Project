@@ -1,53 +1,63 @@
+
 package com.talabat.entity;
+
+import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
 
+@Entity
+@Table(name = "items")
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(name = "item_type")
 public class Item {
-    
-    private int item_Id ;
-    private String name ;
-    private String description ;
-    
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long itemId;
+
+    @Column(nullable = false, length = 100)
+    private String name;
+
+    @Column(length = 255)
+    private String description;
+
+    @OneToMany(mappedBy = "item")
     private List<Sells> sells = new ArrayList<>();
-    
-    public Item(int item_Id,String name,String description){
-    this.item_Id = item_Id ;
-    this.name = name ;
-    this.description = description ;
+
+    public Item() {
     }
-    
-    public int getItemId(){
-        return item_Id ;
+
+    public Item(String name, String description) {
+        this.name = name;
+        this.description = description;
     }
-    
-    public String getItemName(){
-        return name ;
+
+    public Long getItemId() {
+        return itemId;
     }
-    
-    public String getItemDescription(){
-        return description ;
+
+    public String getName() {
+        return name;
     }
-    
-    public void setItemname(String name){
-        this.name = name ;
+
+    public String getDescription() {
+        return description;
     }
-    
-    public void setItemDescription(String description){
-        this.description = description ;
+
+    public List<Sells> getSells() {
+        return sells;
     }
-    
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
     public void addSell(Sells sell) {
-        sells.add(sell);
-    }
-    
-    public List<Store> getStoresForThisItem(){
-       List<Store> stores = new ArrayList<>();
-       for (Sells sell : sells) {
-            stores.add(sell.getStore());
-       }
-       return stores ;
+    sells.add(sell);
+    sell.setItem(this);
     }
 }
-
-
-
