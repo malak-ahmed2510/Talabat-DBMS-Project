@@ -34,6 +34,33 @@ public class Branch {
     private String End_Hour;
     
     @ManyToOne(fetch = FetchType.LAZY)
+
+    public void setStart_Hour(String Start_Hour) {
+        this.Start_Hour = Start_Hour;
+    }
+
+    public void setEnd_Hour(String End_Hour) {
+        this.End_Hour = End_Hour;
+    }
+
+    public void setStore(Store store) {
+        this.store = store;
+    }
+
+    public String getStart_Hour() {
+        return Start_Hour;
+    }
+
+    public String getEnd_Hour() {
+        return End_Hour;
+    }
+
+    public Store getStore() {
+        return store;
+    }
+    
+    
+    @ManyToOne
     @JoinColumn(name = "Store_Id")
     private Store store;
 
