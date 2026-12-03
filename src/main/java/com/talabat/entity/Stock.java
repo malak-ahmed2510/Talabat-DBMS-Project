@@ -1,10 +1,9 @@
-
 package com.talabat.entity;
 
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "stock")
+@Table(name = "STOCK")
 public class Stock {
 
     @EmbeddedId
