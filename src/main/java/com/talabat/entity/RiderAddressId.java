@@ -29,7 +29,6 @@ public class RiderAddressId implements Serializable {
 
     @Override
     public int hashCode() {
-        return Objects.hash(rider, City, Street,
-                            Building_Number);
+        return Objects.hash(rider, City, Street,Building_Number);
     }
 }

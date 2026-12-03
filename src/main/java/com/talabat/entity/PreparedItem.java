@@ -1,4 +1,3 @@
-
 package com.talabat.entity;
 
 import jakarta.persistence.*;

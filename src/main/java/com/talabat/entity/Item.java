@@ -1,4 +1,3 @@
-
 package com.talabat.entity;
 
 import jakarta.persistence.*;
@@ -6,19 +5,20 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "items")
-@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
-@DiscriminatorColumn(name = "item_type")
+@Table(name = "ITEM")
+@Inheritance(strategy = InheritanceType.JOINED)
+@DiscriminatorColumn(name = "Item_Type")
 public class Item {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "Item_ID")
     private Long itemId;
 
-    @Column(nullable = false, length = 100)
+    @Column(name = "Name", nullable = false, length = 100)
     private String name;
 
-    @Column(length = 255)
+    @Column(name = "Description", length = 255)
     private String description;
 
     @OneToMany(mappedBy = "item")
