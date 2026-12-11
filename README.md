@@ -12,9 +12,11 @@ A Database Management System project inspired by the **Talabat** food delivery a
 - NetBeans IDE
 
 ## Project Structure
-- `src/main/java/com/talabat/entity/`: Entity classes (15 tables matching the Database Schema Diagram — currently empty starter templates for team implementation).
-- `src/main/java/com/talabat/main/Talabat.java`: Main entry point for Hibernate execution and data seeding.
+- `src/main/java/com/talabat/entity/`: Existing JPA entity classes and composite-ID classes (preserved; review changes through pull requests).
+- `src/main/java/com/talabat/main/Talabat.java`: Existing main entry point for Hibernate execution and data seeding (preserved).
+- `src/main/java/com/talabat/service/EntityOperations.java`: Starter location for the Phase 2 update/delete bonus methods.
 - `src/main/resources/META-INF/persistence.xml`: JPA / Hibernate & PostgreSQL configuration (`TalabatPU`).
+- `src/main/resources/db/migration/`: Flyway migration scripts (add only after agreeing on a safe baseline strategy).
 - `database/`: SQL scripts (views, materialized views, procedures, functions, schema).
 - `docs/`: Project documentation, ERD, and screenshots.
 
