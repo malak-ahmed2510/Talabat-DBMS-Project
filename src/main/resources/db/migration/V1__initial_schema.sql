@@ -1,0 +1,2 @@
+-- Flyway Migration V1: Initial Talabat Schema
+-- TODO: Add CREATE TABLE statements (or export schema DDL) for all 15 tables here.

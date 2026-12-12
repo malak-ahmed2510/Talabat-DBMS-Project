@@ -37,4 +37,34 @@
                 <version>10.20.1</version>
             </dependency>
         </dependencies>
+
+        <build>
+            <plugins>
+                <plugin>
+                    <groupId>org.flywaydb</groupId>
+                    <artifactId>flyway-maven-plugin</artifactId>
+                    <version>10.20.1</version>
+                    <configuration>
+                        <url>jdbc:postgresql://localhost:5432/talabat</url>
+                        <user>postgres</user>
+                        <password>YOUR_POSTGRES_PASSWORD</password>
+                        <locations>
+                            <location>filesystem:src/main/resources/db/migration</location>
+                        </locations>
+                    </configuration>
+                    <dependencies>
+                        <dependency>
+                            <groupId>org.flywaydb</groupId>
+                            <artifactId>flyway-database-postgresql</artifactId>
+                            <version>10.20.1</version>
+                        </dependency>
+                        <dependency>
+                            <groupId>org.postgresql</groupId>
+                            <artifactId>postgresql</artifactId>
+                            <version>42.6.0</version>
+                        </dependency>
+                    </dependencies>
+                </plugin>
+            </plugins>
+        </build>
 </project>
