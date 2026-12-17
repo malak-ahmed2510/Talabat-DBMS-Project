@@ -1,12 +1,31 @@
 -- Flyway Migration V2: Advanced Database Objects & Optimization
 -- Includes the team's Views, Materialized Views, Functions, Procedures, and Indexes.
 
--- 1. View (from database/views/SQL/top_users_view.sql)
+-- 1. Views (from database/views/SQL/)
 CREATE OR REPLACE VIEW Top_Users AS
 SELECT user_id, email, points, preferred_payment_method AS pay_method
 FROM users
 ORDER BY points DESC
 LIMIT 10;
+
+CREATE OR REPLACE VIEW Most_ordered_store_branch AS
+WITH branch_orders_count AS (
+    SELECT s.store_id, s.name, b.branch_id, COUNT(*) AS total
+    FROM "ORDER" o
+    JOIN branch b ON o.branch_id = b.branch_id
+    JOIN store s ON b.store_id = s.store_id
+    GROUP BY s.store_id, b.branch_id, s.name
+),
+Max_store_orders AS (
+    SELECT BOC.store_id, MAX(total) AS max_total
+    FROM branch_orders_count BOC
+    GROUP BY BOC.store_id
+)
+SELECT Copied_BOC.store_id, Copied_BOC.name, Copied_BOC.branch_id
+FROM branch_orders_count Copied_BOC
+JOIN Max_store_orders MSO
+  ON Copied_BOC.store_id = MSO.store_id
+ AND Copied_BOC.total = MSO.max_total;
 
 -- 2. Materialized View (from database/materialized_views/SQL/Talabat_Final_query.sql)
 CREATE MATERIALIZED VIEW IF NOT EXISTS user_fav_store AS
@@ -101,8 +120,162 @@ BEGIN
 END;
 $$;
 
--- 4. Stored Procedure
--- TODO: Add CREATE OR REPLACE PROCEDURE ... here once implemented in database/procedures/.
+-- 4. Stored Procedures (from database/procedures/SQL/talabat_procedures.sql)
+CREATE OR REPLACE PROCEDURE place_order(
+    p_order_id INT,
+    p_user_id INT,
+    p_branch_id INT,
+    p_item_id INT,
+    p_quantity INT,
+    p_payment_method VARCHAR(50) DEFAULT 'cash on delivery',
+    p_add_on VARCHAR(100) DEFAULT 'none',
+    p_note VARCHAR(100) DEFAULT 'none',
+    p_instructions TEXT DEFAULT 'No instructions'
+)
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_store_id INT;
+    v_item_sold INT;
+    v_is_product INT;
+    v_current_stock INT;
+BEGIN
+    SELECT store_id INTO v_store_id
+    FROM branch
+    WHERE branch_id = p_branch_id;
+
+    IF v_store_id IS NULL THEN
+        RAISE EXCEPTION 'Branch ID % does not exist.', p_branch_id;
+    END IF;
+
+    SELECT COUNT(*) INTO v_item_sold
+    FROM sells
+    WHERE store_id = v_store_id AND item_id = p_item_id;
+
+    IF v_item_sold = 0 THEN
+        RAISE EXCEPTION 'Item % is not sold by Store %.', p_item_id, v_store_id;
+    END IF;
+
+    SELECT COUNT(*) INTO v_is_product
+    FROM product
+    WHERE item_id = p_item_id;
+
+    IF v_is_product > 0 THEN
+        SELECT quantityinstock INTO v_current_stock
+        FROM stock
+        WHERE product_id = p_item_id AND branch_id = p_branch_id;
+
+        IF v_current_stock IS NULL OR v_current_stock < p_quantity THEN
+            RAISE EXCEPTION 'Insufficient stock for Product % at Branch %.', p_item_id, p_branch_id;
+        END IF;
+
+        UPDATE stock
+        SET quantityinstock = quantityinstock - p_quantity,
+            status = CASE WHEN (quantityinstock - p_quantity) = 0 THEN 'Out of Stock' ELSE 'In Stock' END
+        WHERE product_id = p_item_id AND branch_id = p_branch_id;
+    END IF;
+
+    INSERT INTO "ORDER" (order_id, user_id, branch_id, status, payment_method, instructions, ordered_at, service_fee, sub_total, total_amount)
+    VALUES (p_order_id, p_user_id, p_branch_id, 'Preparing', p_payment_method, p_instructions, CURRENT_TIMESTAMP, 0.00, 0.00, 0.00);
+
+    INSERT INTO contains (order_id, item_id, add_on, ordered_quantity, note)
+    VALUES (p_order_id, p_item_id, p_add_on, p_quantity, p_note);
+END;
+$$;
+
+CREATE OR REPLACE PROCEDURE update_order_status(
+    p_order_id INT,
+    p_new_status VARCHAR(50)
+)
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_rider_id INT;
+BEGIN
+    IF p_new_status NOT IN ('Preparing', 'Out for Delivery', 'Delivered', 'Cancelled') THEN
+        RAISE EXCEPTION 'Invalid status: %. Must be Preparing, Out for Delivery, Delivered, or Cancelled.', p_new_status;
+    END IF;
+
+    SELECT rider_id INTO v_rider_id
+    FROM "ORDER"
+    WHERE order_id = p_order_id;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Order ID % not found.', p_order_id;
+    END IF;
+
+    IF p_new_status IN ('Out for Delivery', 'Delivered') AND v_rider_id IS NULL THEN
+        RAISE EXCEPTION 'Cannot set Order % to % without an assigned rider.', p_order_id, p_new_status;
+    END IF;
+
+    IF p_new_status = 'Delivered' THEN
+        UPDATE "ORDER"
+        SET status = p_new_status,
+            time_delivered = CURRENT_TIME,
+            date_delivered = CURRENT_DATE
+        WHERE order_id = p_order_id;
+    ELSE
+        UPDATE "ORDER"
+        SET status = p_new_status
+        WHERE order_id = p_order_id;
+    END IF;
+END;
+$$;
+
+CREATE OR REPLACE PROCEDURE set_item_out_of_stock(
+    p_branch_id INT,
+    p_product_id INT
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    UPDATE stock
+    SET quantityinstock = 0,
+        status = 'Out of Stock'
+    WHERE branch_id = p_branch_id AND product_id = p_product_id;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Product % is not found in stock for Branch %.', p_product_id, p_branch_id;
+    END IF;
+END;
+$$;
+
+CREATE OR REPLACE PROCEDURE assign_rider_and_dispatch(
+    p_order_id INT,
+    p_rider_id INT
+)
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_active_deliveries INT;
+    v_order_status VARCHAR(50);
+BEGIN
+    SELECT status INTO v_order_status
+    FROM "ORDER"
+    WHERE order_id = p_order_id;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Order ID % does not exist.', p_order_id;
+    END IF;
+
+    IF v_order_status <> 'Preparing' THEN
+        RAISE EXCEPTION 'Order % cannot be dispatched because its status is %.', p_order_id, v_order_status;
+    END IF;
+
+    SELECT COUNT(*) INTO v_active_deliveries
+    FROM "ORDER"
+    WHERE rider_id = p_rider_id AND status = 'Out for Delivery';
+
+    IF v_active_deliveries > 0 THEN
+        RAISE EXCEPTION 'Rider % already has an active Out for Delivery order.', p_rider_id;
+    END IF;
+
+    UPDATE "ORDER"
+    SET rider_id = p_rider_id,
+        status = 'Out for Delivery'
+    WHERE order_id = p_order_id;
+END;
+$$;
 
 -- 5. Indexes (from database/indexes/SQL/indexes_clean.sql)
 CREATE INDEX IF NOT EXISTS idx_branch_city ON public.branch USING btree (city);
